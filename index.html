@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/reveal.jpg">
+<link rel="preload" as="image" href="assets/s1.jpg">
 <link rel="preload" as="image" href="assets/ski.jpg">
 
 <style>
@@ -43,7 +43,7 @@
     -webkit-font-smoothing: antialiased;
   }
   /* The tall track is what she scrolls; everything visible is pinned on top of it. */
-  #track { height: 1000vh; }
+  #track { height: 1200vh; }
   .layer { position: fixed; inset: 0; }
 
   /* ---------- Scene frames (under everything) ---------- */
@@ -296,49 +296,55 @@
 
   // ---------------- Timeline (0 = top of page, 1 = bottom) ----------------
   const T = {
-    card: [0.00, 0.07],   // file card zooms away, model appears
-    ref: 0.11,            // #REF! shows up
-    toast: 0.15,          // "Uh oh, model error."
-    kidding: 0.21,        // "...just kidding."
-    hole: [0.25, 0.42],   // the model dissolves outward from the error
-    love: 0.84,           // message fully in
+    card: [0.00, 0.06],   // file card zooms away, model appears
+    ref: 0.09,            // #REF! shows up
+    toast: 0.12,          // "Uh oh, model error."
+    kidding: 0.17,        // "...just kidding."
+    hole: [0.21, 0.34],   // the model dissolves outward from the error
+    love: 0.83,           // message fully in
   };
 
-  // Frames, in order. Each is held for [from, to] and cross-fades into the next.
-  // To add more in-between frames later, drop them in here with their own ranges.
+  // Frames, in order. Each is held for [from, to] and blends into the next, flipbook-style.
+  // skis = where skis meet snow in that picture (pixels in 1672x941); spray = how much snow they kick up.
   const FRAMES = [
-    { src: 'assets/reveal.jpg', from: 0.00, to: 0.42 },
-    { src: 'assets/ski.jpg',    from: 0.52, to: 0.78 },
-    { src: 'assets/love.jpg',   from: 0.825, to: 1.00, portrait: { src: 'assets/love-notext.jpg', cropTop: 178 } },
+    { src: 'assets/s1.jpg',  from: 0.00, to: 0.36, spray: 1,
+      skis: [[568,480],[868,480],[768,740],[328,740],[1168,740],[168,450],[348,330],[1128,340],[1328,520]] },
+    { src: 'assets/s2.jpg',  from: 0.40, to: 0.43, spray: 1.3,
+      skis: [[416,530],[976,510],[736,740],[296,750],[1176,750],[116,460],[336,320],[1136,360],[1456,510]] },
+    { src: 'assets/ski.jpg', from: 0.47, to: 0.50, spray: 1.3,
+      skis: [[470,735],[1120,715],[800,900],[1300,885],[300,880],[150,615],[300,425],[1250,515],[1500,650]] },
+    { src: 'assets/s3.jpg',  from: 0.54, to: 0.57, spray: 1.8,
+      skis: [[448,640],[1088,640],[808,890],[188,890],[1328,890],[128,600],[308,340],[1268,460],[1528,640]] },
+    { src: 'assets/c1.jpg',  from: 0.61, to: 0.64, spray: 2.6,
+      skis: [[556,640],[1256,640],[816,870],[216,870],[1356,870],[116,600],[236,340],[1256,440],[1536,600]] },
+    { src: 'assets/c2.jpg',  from: 0.68, to: 0.71, spray: 0 },
+    { src: 'assets/c3.jpg',  from: 0.75, to: 0.78, spray: 0 },
+    { src: 'assets/love.jpg', from: 0.83, to: 1.00, spray: 0, portrait: { src: 'assets/love-notext.jpg', cropTop: 178 } },
   ];
 
   // Camera path: s = zoom (1 = just fills the screen), fx/fy = point of the picture kept centred.
   const CAM = {
     landscape: [
-      { p: 0.00, s: 1.30, fx: .52, fy: .42 },
-      { p: 0.42, s: 1.14, fx: .50, fy: .45 },
-      { p: 0.52, s: 1.10, fx: .46, fy: .46 },
-      { p: 0.76, s: 1.00, fx: .54, fy: .50 },
-      { p: 0.84, s: 1.00, fx: .50, fy: .50 },
+      { p: 0.00, s: 1.18, fx: .45, fy: .40 },
+      { p: 0.36, s: 1.06, fx: .47, fy: .45 },
+      { p: 0.57, s: 1.04, fx: .50, fy: .50 },
+      { p: 0.78, s: 1.00, fx: .50, fy: .50 },
       { p: 1.00, s: 1.00, fx: .50, fy: .50 },
     ],
-    // On a phone the picture is much wider than the screen, so the camera travels along it.
+    // On a phone the picture is much wider than the screen, so the camera follows the two of you.
     portrait: [
-      { p: 0.00, s: 1.00, fx: .46, fy: .50 },
-      { p: 0.42, s: 1.00, fx: .44, fy: .50 },
-      { p: 0.52, s: 1.00, fx: .30, fy: .50 },
-      { p: 0.76, s: 1.00, fx: .64, fy: .50 },
-      { p: 0.80, s: 1.00, fx: .50, fy: .50 },
+      { p: 0.00, s: 1.00, fx: .43, fy: .50 },
+      { p: 0.36, s: 1.00, fx: .43, fy: .50 },
+      { p: 0.43, s: 1.00, fx: .44, fy: .50 },
+      { p: 0.50, s: 1.00, fx: .40, fy: .50 },
+      { p: 0.57, s: 1.00, fx: .50, fy: .50 },
+      { p: 0.64, s: 1.00, fx: .52, fy: .50 },
+      { p: 0.71, s: 1.00, fx: .46, fy: .50 },
+      { p: 0.79, s: 1.00, fx: .48, fy: .50 },
       { p: 0.87, s: 0.80, fx: .18, fy: .50 },
       { p: 1.00, s: 0.80, fx: .86, fy: .50 },
     ],
   };
-
-  // Where skis meet snow in the reveal/ski frames (pixels in the 1672×941 picture).
-  const SKIS = [
-    [470, 735], [1120, 715], [800, 900], [1300, 885], [300, 880],
-    [150, 615], [300, 425], [1250, 515], [1500, 650],
-  ];
 
   // ---------------- helpers ----------------
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -414,9 +420,9 @@
       });
     }
   }
-  function spray(cam, n) {
+  function spray(cam, skis, n) {
     for (let i = 0; i < n; i++) {
-      const [ix, iy] = SKIS[(Math.random() * SKIS.length) | 0];
+      const [ix, iy] = skis[(Math.random() * skis.length) | 0];
       const [x, y] = toScreen(cam, ix + (Math.random() - .5) * 120, iy + (Math.random() - .5) * 20);
       if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
       const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, sp = 2 + Math.random() * 6;
@@ -554,16 +560,20 @@
       el.style.width = cam.w + 'px'; el.style.height = h + 'px';
       el.style.transform = `translate3d(${cam.left}px, ${top}px, 0)`;
     });
-    // a gust of snow across the lens hides the change of pose
-    const gust = clamp((p - FRAMES[1].to) / (FRAMES[2].from - FRAMES[1].to));
+    // a gust of snow across the lens hides the change into the final picture
+    const LAST = FRAMES[FRAMES.length - 1], BEFORE = FRAMES[FRAMES.length - 2];
+    const gust = clamp((p - BEFORE.to) / (LAST.from - BEFORE.to));
     veil.style.opacity = reduce ? 0 : Math.sin(Math.PI * gust) * .9;
     message.style.opacity = smooth(T.love - .04, T.love + .04, p);
 
     // 5. snow: spray from the skis as she scrolls, a puff into the final picture
     if (!reduce) {
-      const inSki = p > T.hole[0] + .05 && p < FRAMES[2].from;
-      if (inSki) spray(cam, Math.min(40, Math.ceil(Math.abs(dp) * 3000)) + (Math.random() < .25 ? 1 : 0));
-      const popAt = FRAMES[1].to + .004;
+      // spray comes from whichever frame is mostly showing
+      let cur = FRAMES[0];
+      for (let i = 1; i < FRAMES.length; i++) if (p >= (FRAMES[i - 1].to + FRAMES[i].from) / 2) cur = FRAMES[i];
+      if (p > T.hole[0] + .03 && cur.spray > 0)
+        spray(cam, cur.skis, Math.min(50, Math.ceil(Math.abs(dp) * 3000 * cur.spray)) + (Math.random() < .25 ? 1 : 0));
+      const popAt = BEFORE.to + .004;
       if ((prev < popAt && p >= popAt) || (prev > popAt + .03 && p <= popAt + .03)) pop();
       if (prev < T.love && p >= T.love) spawnBurst(W / 2, H * .3, 10, 90);
     }
