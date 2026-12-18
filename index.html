@@ -164,15 +164,33 @@
   .hint svg { animation: nudge 1.4s ease-in-out infinite; }
   @keyframes nudge { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(4px); } }
 
-  .top-btn {
-    position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 5;
-    background: rgba(255,255,255,.88); color: var(--xl-green);
-    border: 0; border-radius: 999px; padding: 9px 16px;
-    font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
-    box-shadow: 0 4px 14px rgba(0,0,0,.15);
-    opacity: 0; transition: opacity .6s; pointer-events: none;
+  /* ---------- Finale: countdown, then affirmations ---------- */
+  .finale {
+    position: absolute; z-index: 2;
+    background: rgba(255, 255, 255, .86);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border-radius: 18px; padding: 14px 16px 10px;
+    box-shadow: 0 8px 28px rgba(30, 20, 40, .22);
+    text-align: center; opacity: 0; pointer-events: none;
   }
-  .top-btn.show { opacity: 1; pointer-events: auto; }
+  .finale.live { pointer-events: auto; }
+  .slot { min-height: 76px; display: grid; place-items: center; }
+  .slot > * { grid-area: 1 / 1; transition: opacity .35s ease, transform .35s ease; }
+  .slot .out { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+  .cd-label { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5f6b76; }
+  .cd-units { display: flex; justify-content: center; gap: 14px; margin-top: 4px; }
+  .cd-units div { min-width: 44px; }
+  .cd-units b { display: block; font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--msg-ink); }
+  .cd-units span { font-size: 11px; color: #5f6b76; }
+  .affirmation {
+    font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-weight: 700;
+    font-size: 22px; line-height: 1.3; color: var(--msg-ink); padding: 0 4px;
+  }
+  .finale .btn { margin-top: 10px; font-size: 17px; padding: 12px 20px; }
+  .again {
+    margin-top: 6px; background: none; border: 0; cursor: pointer;
+    font: inherit; font-size: 13px; font-weight: 600; color: var(--xl-green); padding: 6px 10px;
+  }
 
 
   /* ---------- Snow / particles ---------- */
@@ -195,6 +213,22 @@
     <h1>This is not a model.</h1>
     <p>This is just a message to remind you that your forever boyfriend loves you!</p>
     <div class="flourish">— ♥ —</div>
+  </div>
+  <div class="finale" id="finale">
+    <div class="slot" aria-live="polite">
+      <div id="countdown">
+        <div class="cd-label">Until Utah Christmas</div>
+        <div class="cd-units">
+          <div><b id="cd-d">0</b><span>days</span></div>
+          <div><b id="cd-h">0</b><span>hours</span></div>
+          <div><b id="cd-m">0</b><span>min</span></div>
+          <div><b id="cd-s">0</b><span>sec</span></div>
+        </div>
+      </div>
+      <div class="affirmation out" id="affirmation"></div>
+    </div>
+    <button class="btn" id="affirm-btn">Click for affirmation</button>
+    <button class="again" id="again-btn">↻ Run model again</button>
   </div>
   <h1 class="sr-only">This is not a model. This is just a message to remind you that your forever boyfriend loves you!</h1>
 </section>
@@ -284,7 +318,6 @@
   <span id="hint-text">Scroll to open the model</span>
   <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </div>
-<button class="top-btn" id="top-btn">↑ Run model again</button>
 
 <script>
 (() => {
@@ -338,7 +371,7 @@
   const scene = $('scene'), sheet = $('sheet'), card = $('card'), fileCard = $('file-card');
   const run = $('run'), rctx = run.getContext('2d');
   const back = $('backdrop'), bctx = back.getContext('2d');
-  const message = $('message');
+  const message = $('message'), finale = $('finale');
 
   // ---------------- layout ----------------
   const cv = $('fx'), ctx = cv.getContext('2d');
@@ -360,6 +393,11 @@
     Object.assign(message.style, {
       left: visL + 'px', width: (visR - visL) + 'px',
       top: Math.max(box.y, 0) + Math.max(18, box.h * 0.025) + 'px'
+    });
+    const fw = Math.min(visR - visL - 32, 380);
+    Object.assign(finale.style, {
+      left: (visL + (visR - visL - fw) / 2) + 'px', width: fw + 'px',
+      bottom: `calc(${Math.max(0, H - (box.y + box.h)) + 16}px + env(safe-area-inset-bottom))`
     });
     lastDrawn = '';
     const wrap = $('grid-wrap'), bad = $('bad-cell');
@@ -445,7 +483,7 @@
   }
 
   // ---------------- scroll state ----------------
-  const hint = $('hint'), hintText = $('hint-text'), topBtn = $('top-btn');
+  const hint = $('hint'), hintText = $('hint-text');
   const toast = $('toast'), toastSub = $('toast-sub'), bad = $('bad-cell'), badPct = $('bad-pct'), formula = $('formula');
   let target = 0, pS = 0, lastScrollAt = -1e9, holeCenter = null, firstFrame = true;
 
@@ -460,7 +498,62 @@
     const max = document.documentElement.scrollHeight - innerHeight;
     scrollTo({ top: max * 0.13, behavior: reduce ? 'auto' : 'smooth' });
   });
-  topBtn.addEventListener('click', () => scrollTo({ top: 0, behavior: 'auto' }));
+  $('again-btn').addEventListener('click', () => scrollTo({ top: 0, behavior: 'auto' }));
+
+  // ---------------- finale: countdown to Utah Christmas, then affirmations ----------------
+  // Dec 25 at midnight Utah time (MST = UTC-7), rolling over to next year after the day passes.
+  function christmas(now) {
+    let y = new Date(now).getUTCFullYear();
+    let t = Date.UTC(y, 11, 25, 7);
+    if (now >= t + 864e5) t = Date.UTC(y + 1, 11, 25, 7);
+    return t;
+  }
+  function tick() {
+    const now = Date.now(), t = christmas(now);
+    if (now >= t) {
+      $('countdown').innerHTML = '<div class="affirmation">Merry Utah Christmas!</div>';
+      return;
+    }
+    let s = Math.floor((t - now) / 1000);
+    $('cd-d').textContent = Math.floor(s / 86400); s %= 86400;
+    $('cd-h').textContent = Math.floor(s / 3600); s %= 3600;
+    $('cd-m').textContent = String(Math.floor(s / 60)).padStart(2, '0');
+    $('cd-s').textContent = String(s % 60).padStart(2, '0');
+  }
+  tick(); setInterval(tick, 1000);
+
+  const AFFIRMATIONS = [
+    "You are so good at what you do. One bad model doesn't change that.",
+    "Your worth is not a cell in a spreadsheet.",
+    "The people you manage are lucky to learn from you.",
+    "You care so much about getting it right. That's exactly why you're great at this.",
+    "Being a good manager is hard. You do it with heart.",
+    "You handled today. You'll handle tomorrow too.",
+    "Tonight's only deliverable: rest.",
+    "It's okay to close the laptop. The model will still be there.",
+    "You're allowed to be proud of yourself today.",
+    "You are smart, kind, and very, very loved.",
+    "I'm so proud of you. Every single day.",
+    "No #REF! errors in how much I love you.",
+    "You are the best thing on my balance sheet.",
+    "Seven fish are cheering for you right now.",
+    "Your forever boyfriend thinks you're amazing. Source: him.",
+    "I can't wait to ski with you in Utah.",
+  ];
+  let bag = [];
+  const affirmEl = $('affirmation'), countdownEl = $('countdown');
+  $('affirm-btn').addEventListener('click', () => {
+    if (!bag.length) bag = AFFIRMATIONS.slice().sort(() => Math.random() - .5);
+    let next = bag.pop();
+    if (next === affirmEl.textContent && bag.length) next = bag.pop();
+    countdownEl.classList.add('out');
+    affirmEl.classList.add('out');
+    setTimeout(() => { affirmEl.textContent = next; affirmEl.classList.remove('out'); }, reduce ? 0 : 200);
+    if (!reduce) {
+      const r = affirmEl.parentNode.getBoundingClientRect();
+      spawnBurst(r.left + r.width / 2, r.top + r.height / 2, 20, 40, 'sparkle');
+    }
+  });
 
   function setMask(el, css) { el.style.webkitMaskImage = css; el.style.maskImage = css; }
 
@@ -514,6 +607,10 @@
     const m = smooth(T.message[0], T.message[1], p);
     message.style.opacity = m;
     message.style.transform = `translateY(${(1 - m) * 14}px)`;
+    const fin = smooth(T.message[1] - .01, T.message[1] + .03, p);
+    finale.style.opacity = fin;
+    finale.style.transform = `translateY(${(1 - fin) * 20}px)`;
+    finale.classList.toggle('live', fin > .5);
 
     // 5. snow
     if (!reduce && prev < T.message[1] && p >= T.message[1]) {
@@ -531,7 +628,6 @@
                 : p < T.message[1] ? 'Keep going' : '';
     if (label && hintText.textContent !== label) hintText.textContent = label;
     hint.classList.toggle('show', !!label && idle && Math.abs(target - pS) < .002);
-    topBtn.classList.toggle('show', p > .97);
 
     firstFrame = false;
     requestAnimationFrame(render);
