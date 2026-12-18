@@ -42,7 +42,7 @@
     -webkit-font-smoothing: antialiased;
   }
   /* The tall track is what she scrolls; everything visible is pinned on top of it. */
-  #track { height: 1100vh; }
+  #track { height: 700vh; }
   .layer { position: fixed; inset: 0; }
 
   /* ---------- The ski run (a video, played by scrolling) ---------- */
@@ -121,7 +121,6 @@
   .toast .t-title { font-size: 20px; font-weight: 700; }
   .toast .t-sub { font-size: 15px; color: #5f6b76; margin-top: 2px; }
   .toast .sep { width: 1px; align-self: stretch; background: #e2e5e9; }
-  @media (orientation: portrait) { .toast { top: 66%; } }
 
   /* ---------- File card (on top at the start) ---------- */
   #card { display: grid; place-items: center; padding: 24px; background: #e9ecef; z-index: 3; }
@@ -164,37 +163,53 @@
   .hint svg { animation: nudge 1.4s ease-in-out infinite; }
   @keyframes nudge { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(4px); } }
 
-  /* ---------- Finale: countdown, then affirmations ---------- */
+  /* ---------- Ski-run progress: a thin trail across the top ---------- */
+  .progress {
+    position: fixed; top: calc(10px + env(safe-area-inset-top)); height: 3px; z-index: 5;
+    border-radius: 3px; background: rgba(255, 255, 255, .35); overflow: hidden;
+    opacity: 0; pointer-events: none; transition: opacity .4s;
+  }
+  .progress i { position: absolute; inset: 0; background: #fff; border-radius: 3px; transform-origin: 0 50%; transform: scaleX(0); }
+
+  /* ---------- Finale: countdown, then affirmations (frosted glass) ---------- */
   .finale {
-    position: absolute; z-index: 2;
-    background: rgba(255, 255, 255, .86);
-    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-    border-radius: 18px; padding: 14px 16px 10px;
-    box-shadow: 0 8px 28px rgba(30, 20, 40, .22);
-    text-align: center; opacity: 0; pointer-events: none;
+    position: fixed; z-index: 5;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    color: #1d1d1f; text-align: center;
+    background: rgba(255, 255, 255, .34);
+    -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, .55);
+    border-radius: 24px; padding: 14px 14px 12px;
+    box-shadow: 0 10px 30px rgba(25, 15, 35, .16);
+    opacity: 0; transform: translateY(18px) scale(.98); pointer-events: none;
+    transition: opacity .6s cubic-bezier(.2, .8, .2, 1), transform .6s cubic-bezier(.2, .8, .2, 1);
   }
-  .finale.live { pointer-events: auto; }
-  .slot { min-height: 76px; display: grid; place-items: center; }
-  .slot > * { grid-area: 1 / 1; transition: opacity .35s ease, transform .35s ease; }
-  .slot .out { opacity: 0; transform: translateY(-6px); pointer-events: none; }
-  .cd-label { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5f6b76; }
-  .cd-units { display: flex; justify-content: center; gap: 14px; margin-top: 4px; }
-  .cd-units div { min-width: 44px; }
-  .cd-units b { display: block; font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--msg-ink); }
-  .cd-units span { font-size: 11px; color: #5f6b76; }
-  .affirmation {
-    font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-weight: 700;
-    font-size: 22px; line-height: 1.3; color: var(--msg-ink); padding: 0 4px;
+  .finale.show { opacity: 1; transform: none; pointer-events: auto; }
+  .slot { display: grid; place-items: center; transition: min-height .35s cubic-bezier(.2, .8, .2, 1); }
+  .slot > * { grid-area: 1 / 1; transition: opacity .3s ease, transform .3s ease; }
+  .slot .out { opacity: 0; transform: translateY(-4px); pointer-events: none; }
+  .cd-line {
+    font-family: ui-rounded, -apple-system, BlinkMacSystemFont, "SF Pro Rounded", sans-serif;
+    font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.01em;
   }
-  .finale .btn { margin-top: 10px; font-size: 17px; padding: 12px 20px; }
+  .cd-line small { font-size: 15px; font-weight: 500; color: rgba(29, 29, 31, .62); margin: 0 6px 0 1px; }
+  .cd-line small:last-child { margin-right: 0; }
+  .cd-label { margin-top: 1px; font-size: 13px; font-weight: 500; color: rgba(29, 29, 31, .66); }
+  .affirmation { font-size: 17px; line-height: 1.35; font-weight: 500; padding: 2px 6px; text-wrap: balance; }
+  .finale-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .finale .btn {
+    flex: 1; width: auto; height: 44px; padding: 0 18px; border-radius: 999px;
+    font-family: inherit; font-size: 16px; font-weight: 600; letter-spacing: -.01em;
+  }
   .again {
-    margin-top: 6px; background: none; border: 0; cursor: pointer;
-    font: inherit; font-size: 13px; font-weight: 600; color: var(--xl-green); padding: 6px 10px;
+    flex: none; width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+    display: grid; place-items: center; color: #1d1d1f;
+    background: rgba(255, 255, 255, .5); border: 1px solid rgba(255, 255, 255, .65);
+    transition: background .15s, transform .1s;
   }
-
-
-  /* ---------- Snow / particles ---------- */
-  #fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+  .again:hover { background: rgba(255, 255, 255, .75); }
+  .again:active { transform: scale(.94); }
+  .finale button:focus-visible { outline: 2px solid #1d1d1f; outline-offset: 2px; }
 
   @media (prefers-reduced-motion: reduce) {
     .hint svg, .grid td.err { animation: none; }
@@ -213,22 +228,6 @@
     <h1>This is not a model.</h1>
     <p>This is just a message to remind you that your forever boyfriend loves you!</p>
     <div class="flourish">— ♥ —</div>
-  </div>
-  <div class="finale" id="finale">
-    <div class="slot" aria-live="polite">
-      <div id="countdown">
-        <div class="cd-label">Until Utah Christmas</div>
-        <div class="cd-units">
-          <div><b id="cd-d">0</b><span>days</span></div>
-          <div><b id="cd-h">0</b><span>hours</span></div>
-          <div><b id="cd-m">0</b><span>min</span></div>
-          <div><b id="cd-s">0</b><span>sec</span></div>
-        </div>
-      </div>
-      <div class="affirmation out" id="affirmation"></div>
-    </div>
-    <button class="btn" id="affirm-btn">Click for affirmation</button>
-    <button class="again" id="again-btn">↻ Run model again</button>
   </div>
   <h1 class="sr-only">This is not a model. This is just a message to remind you that your forever boyfriend loves you!</h1>
 </section>
@@ -314,6 +313,24 @@
 
 <canvas id="fx"></canvas>
 
+<div class="progress" id="progress" aria-hidden="true"><i></i></div>
+
+<div class="finale" id="finale">
+  <div class="slot" id="slot" aria-live="polite">
+    <div id="countdown">
+      <div class="cd-line"><span id="cd-d">0</span><small>d</small><span id="cd-h">0</span><small>h</small><span id="cd-m">00</span><small>m</small><span id="cd-s">00</span><small>s</small></div>
+      <div class="cd-label">until Utah Christmas</div>
+    </div>
+    <div class="affirmation out" id="affirmation"></div>
+  </div>
+  <div class="finale-actions">
+    <button class="btn" id="affirm-btn">Click for affirmation</button>
+    <button class="again" id="again-btn" aria-label="Run model again" title="Run model again">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</div>
+
 <div class="hint" id="hint" aria-live="polite">
   <span id="hint-text">Scroll to open the model</span>
   <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -371,7 +388,8 @@
   const scene = $('scene'), sheet = $('sheet'), card = $('card'), fileCard = $('file-card');
   const run = $('run'), rctx = run.getContext('2d');
   const back = $('backdrop'), bctx = back.getContext('2d');
-  const message = $('message'), finale = $('finale');
+  const message = $('message'), finale = $('finale'), progress = $('progress'), slot = $('slot');
+  const countdownEl = $('countdown');
 
   // ---------------- layout ----------------
   const cv = $('fx'), ctx = cv.getContext('2d');
@@ -399,6 +417,8 @@
       left: (visL + (visR - visL - fw) / 2) + 'px', width: fw + 'px',
       bottom: `calc(${Math.max(0, H - (box.y + box.h)) + 16}px + env(safe-area-inset-bottom))`
     });
+    Object.assign(progress.style, { left: (visL + 16) + 'px', width: (visR - visL - 32) + 'px' });
+    sizeSlot();
     lastDrawn = '';
     const wrap = $('grid-wrap'), bad = $('bad-cell');
     wrap.scrollLeft = Math.max(0, bad.offsetLeft - wrap.clientWidth / 2 + bad.offsetWidth / 2);
@@ -485,7 +505,7 @@
   // ---------------- scroll state ----------------
   const hint = $('hint'), hintText = $('hint-text');
   const toast = $('toast'), toastSub = $('toast-sub'), bad = $('bad-cell'), badPct = $('bad-pct'), formula = $('formula');
-  let target = 0, pS = 0, lastScrollAt = -1e9, holeCenter = null, firstFrame = true;
+  let target = 0, pS = 0, lastScrollAt = -1e9, holeCenter = null, firstFrame = true, finAt = null;
 
   function readScroll() {
     const max = document.documentElement.scrollHeight - innerHeight;
@@ -496,7 +516,7 @@
 
   $('open-btn').addEventListener('click', () => {
     const max = document.documentElement.scrollHeight - innerHeight;
-    scrollTo({ top: max * 0.13, behavior: reduce ? 'auto' : 'smooth' });
+    scrollTo({ top: max * 0.185, behavior: reduce ? 'auto' : 'smooth' });
   });
   $('again-btn').addEventListener('click', () => scrollTo({ top: 0, behavior: 'auto' }));
 
@@ -511,7 +531,7 @@
   function tick() {
     const now = Date.now(), t = christmas(now);
     if (now >= t) {
-      $('countdown').innerHTML = '<div class="affirmation">Merry Utah Christmas!</div>';
+      countdownEl.innerHTML = '<div class="affirmation">Merry Utah Christmas!</div>';
       return;
     }
     let s = Math.floor((t - now) / 1000);
@@ -540,12 +560,25 @@
     "Your forever boyfriend thinks you're amazing. Source: him. Cell: all of them.",
     "I can't wait to ski with you in Utah.",
   ];
-  let bag = [];
-  const affirmEl = $('affirmation'), countdownEl = $('countdown');
+  let bag = [], affirming = false;
+  // The slot is as tall as the longest affirmation, so the panel holds still while she taps through them.
+  function sizeSlot() {
+    if (!affirming) { slot.style.minHeight = ''; return; }
+    const probe = affirmEl.cloneNode();
+    probe.classList.remove('out');
+    Object.assign(probe.style, { position: 'absolute', visibility: 'hidden', width: slot.clientWidth + 'px' });
+    slot.appendChild(probe);
+    let tallest = 0;
+    for (const a of AFFIRMATIONS) { probe.textContent = a; tallest = Math.max(tallest, probe.offsetHeight); }
+    probe.remove();
+    slot.style.minHeight = tallest + 'px';
+  }
+  const affirmEl = $('affirmation');
   $('affirm-btn').addEventListener('click', () => {
     if (!bag.length) bag = AFFIRMATIONS.slice().sort(() => Math.random() - .5);
     let next = bag.pop();
     if (next === affirmEl.textContent && bag.length) next = bag.pop();
+    if (!affirming) { affirming = true; sizeSlot(); }
     countdownEl.classList.add('out');
     affirmEl.classList.add('out');
     setTimeout(() => { affirmEl.textContent = next; affirmEl.classList.remove('out'); }, reduce ? 0 : 200);
@@ -582,6 +615,10 @@
       badPct.textContent = broken ? '—' : '(40.0%)';
       formula.textContent = broken ? '=SUM(#REF!:E10)' : '=SUM(E7:E10)';
     }
+    if (p >= T.toast && hole <= 0) {
+      const b = bad.getBoundingClientRect(), th = toast.offsetHeight;
+      toast.style.top = Math.min(b.bottom + 20 + th / 2, H - th / 2 - 16) + 'px';
+    }
     toast.classList.toggle('show', p >= T.toast);
     toastSub.textContent = p >= T.kidding ? 'Recalculating… just kidding.' : 'Recalculating…';
 
@@ -607,10 +644,14 @@
     const m = smooth(T.message[0], T.message[1], p);
     message.style.opacity = m;
     message.style.transform = `translateY(${(1 - m) * 14}px)`;
-    const fin = smooth(T.message[1] - .01, T.message[1] + .03, p);
-    finale.style.opacity = fin;
-    finale.style.transform = `translateY(${(1 - fin) * 20}px)`;
-    finale.classList.toggle('live', fin > .5);
+    if (p >= T.message[1] - .005) { if (finAt === null) finAt = now; }
+    else finAt = null;
+    finale.classList.toggle('show', finAt !== null && now - finAt > (reduce ? 0 : 1200));
+
+    // progress trail during the ski run
+    const runT = clamp((p - T.run[0]) / (T.run[1] - T.run[0]));
+    progress.style.opacity = p > T.hole[1] - .02 && p < T.run[1] - .005 ? 1 : 0;
+    progress.firstChild.style.transform = `scaleX(${runT})`;
 
     // 5. snow
     if (!reduce && prev < T.message[1] && p >= T.message[1]) {
