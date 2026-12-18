@@ -6,7 +6,7 @@
 <title>Operating Model — v12_FINAL.xlsx</title>
 <meta name="description" content="Uh oh, model error. Please review before EOD.">
 
-<!-- Link preview (iMessage / Slack / WhatsApp). Set SITE_URL to the final address once hosted. -->
+<!-- Link preview (iMessage / Slack / WhatsApp) -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Operating Model — v12_FINAL.xlsx">
 <meta property="og:description" content="Uh oh, model error. Please review before EOD.">
@@ -20,6 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/reveal.jpg">
 <link rel="preload" as="image" href="assets/ski.jpg">
 
 <style>
@@ -33,58 +34,54 @@
     --msg-ink: #1f3a1c;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
   body {
     font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
     color: var(--ink);
     background: #e9ecef;
-    overflow: hidden;
     -webkit-font-smoothing: antialiased;
   }
-  .screen { position: fixed; inset: 0; }
-  [hidden] { display: none !important; }
+  /* The tall track is what she scrolls; everything visible is pinned on top of it. */
+  #track { height: 1000vh; }
+  .layer { position: fixed; inset: 0; }
 
-  /* ---------- 1. File card ---------- */
-  #card-screen {
-    display: grid; place-items: center; padding: 24px;
-    background: #e9ecef;
+  /* ---------- Scene frames (under everything) ---------- */
+  #scene { background: #2b1f33; overflow: hidden; z-index: 1; }
+  #scene.portrait { background: linear-gradient(#f6c9b4, #f3b9ae 40%, #e9b2c0); }
+  .frame { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform, opacity; }
+  .frame.fade-top {
+    -webkit-mask-image: linear-gradient(transparent, #000 12%);
+            mask-image: linear-gradient(transparent, #000 12%);
   }
-  .file-card {
-    width: min(460px, 100%);
-    background: #fff;
-    border-radius: 16px;
-    box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 12px 32px rgba(20,30,40,.10);
-    padding: 28px;
-    text-align: center;
-  }
-  .file-icon { width: 64px; height: 64px; margin: 0 auto 16px; }
-  .file-name { font-size: 20px; font-weight: 600; word-break: break-word; }
-  .file-meta { margin-top: 6px; font-size: 14px; color: #5f6b76; }
-  .file-note {
-    margin: 20px 0 24px; padding: 12px 14px;
-    background: #fdecec; color: #9b1c1c;
-    border-radius: 10px; font-size: 14px; text-align: left;
-    display: flex; gap: 10px; align-items: flex-start;
-  }
-  .btn {
-    appearance: none; border: 0; cursor: pointer;
-    background: var(--xl-green); color: #fff;
-    font: inherit; font-size: 18px; font-weight: 600;
-    padding: 14px 40px; border-radius: 10px; width: 100%;
-    transition: background .15s, transform .1s;
-  }
-  .btn:hover { background: var(--xl-green-dark); }
-  .btn:active { transform: scale(.98); }
 
-  /* ---------- 2. Spreadsheet ---------- */
-  #sheet-screen { background: #fff; display: flex; flex-direction: column; z-index: 2; }
+  .message {
+    position: absolute; left: 0; right: 0; top: 0;
+    padding: calc(26px + env(safe-area-inset-top)) 22px 0;
+    text-align: center; color: var(--msg-ink);
+    font-family: "Cormorant Garamond", Georgia, serif; font-style: italic;
+    opacity: 0; display: none;
+  }
+  #scene.portrait .message { display: block; }
+  .message h1 { font-size: 34px; line-height: 1.05; font-weight: 700; }
+  .message p { font-size: 22px; line-height: 1.3; font-weight: 600; margin-top: 10px; }
+  .message .flourish { margin-top: 10px; font-style: normal; font-size: 18px; color: #b3262e; letter-spacing: 6px; }
+  @media (min-height: 760px) {
+    .message h1 { font-size: 40px; }
+    .message p { font-size: 25px; }
+  }
+  #veil { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(ellipse at 50% 75%, #fff 0%, rgba(255,255,255,.92) 45%, rgba(255,255,255,.55) 100%); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- Spreadsheet ---------- */
+  #sheet { background: #fff; display: flex; flex-direction: column; z-index: 2; opacity: 0; pointer-events: none; }
   .titlebar {
     background: var(--xl-green); color: #fff;
     display: flex; align-items: center; gap: 14px;
     padding: 0 16px; height: 44px; flex: none;
     font-size: 16px; font-weight: 500;
   }
-  .titlebar .ham { opacity: .9; }
   .titlebar .title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .titlebar .win { display: flex; gap: 18px; opacity: .85; font-size: 15px; }
   .toolbar {
@@ -99,20 +96,11 @@
     padding: 4px 10px; color: #333; font-family: Consolas, Menlo, monospace; font-size: 12px;
     overflow: hidden; text-overflow: ellipsis;
   }
-  .grid-wrap { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; }
+  .grid-wrap { flex: 1; overflow: hidden; }
   table.grid { border-collapse: collapse; font-size: 13px; min-width: 900px; width: 100%; }
-  .grid th, .grid td {
-    border: 1px solid #e3e6ea; height: 24px; padding: 0 8px;
-    white-space: nowrap; font-weight: 400;
-  }
-  .grid thead th {
-    background: #f3f5f7; color: #555; font-size: 12px; text-align: center;
-    position: sticky; top: 0; z-index: 1;
-  }
-  .grid tbody th {
-    background: #f3f5f7; color: #555; font-size: 12px; width: 36px; text-align: center;
-    position: sticky; left: 0; z-index: 1;
-  }
+  .grid th, .grid td { border: 1px solid #e3e6ea; height: 24px; padding: 0 8px; white-space: nowrap; font-weight: 400; }
+  .grid thead th { background: #f3f5f7; color: #555; font-size: 12px; text-align: center; }
+  .grid tbody th { background: #f3f5f7; color: #555; font-size: 12px; width: 36px; text-align: center; }
   .grid td.n { text-align: right; font-variant-numeric: tabular-nums; }
   .grid td.i { font-style: italic; }
   .grid td.ind { padding-left: 24px; }
@@ -122,146 +110,112 @@
   .grid tr.hdr-teal td { background: var(--teal); color: #fff; font-weight: 600; }
   .grid tr.hdr-navy td.n, .grid tr.hdr-teal td.n { text-align: center; }
   .grid .t1 { font-size: 16px; font-weight: 700; color: var(--navy); }
-  .grid td.err { background: #f9d3d3 !important; color: #b00020; font-weight: 700; text-align: center; outline: 2px solid #e24b4b; outline-offset: -2px; }
-  .grid td.err.pulse { animation: pulse .6s ease-in-out infinite alternate; }
+  .grid td.err { background: #f9d3d3 !important; color: #b00020; font-weight: 700; text-align: center; outline: 2px solid #e24b4b; outline-offset: -2px; animation: pulse .6s ease-in-out infinite alternate; }
   @keyframes pulse { to { background: #f4a9a9; } }
 
-  /* Toast */
   .toast {
-    position: fixed; left: 50%; top: 50%;
+    position: absolute; left: 50%; top: 50%;
     transform: translate(-50%, -50%) scale(.9);
     opacity: 0; transition: opacity .25s, transform .25s cubic-bezier(.2,1.4,.4,1);
     background: #fff; border-radius: 12px;
     box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 16px 40px rgba(0,0,0,.18);
     border: 1px solid #e2e5e9;
     display: flex; align-items: center; gap: 16px;
-    padding: 18px 26px 18px 20px; z-index: 5;
+    padding: 18px 26px 18px 20px;
     width: max-content; max-width: calc(100vw - 32px);
   }
   .toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   .toast .t-title { font-size: 20px; font-weight: 700; }
   .toast .t-sub { font-size: 15px; color: #5f6b76; margin-top: 2px; }
-  .toast .warn { flex: none; }
   .toast .sep { width: 1px; align-self: stretch; background: #e2e5e9; }
+  @media (orientation: portrait) { .toast { top: 66%; } }
 
-  /* ---------- 3. Scenes ---------- */
-  #scene-screen { background: #2b1f33; z-index: 1; overflow: hidden; }
-  .scene-img {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: cover;
+  /* ---------- File card (on top at the start) ---------- */
+  #card { display: grid; place-items: center; padding: 24px; background: #e9ecef; z-index: 3; }
+  .file-card {
+    width: min(460px, 100%); background: #fff; border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 12px 32px rgba(20,30,40,.10);
+    padding: 28px; text-align: center;
   }
-  #ski { transform-origin: 55% 40%; }
-  #ski.drift { animation: drift 9s ease-out forwards; }
-  @keyframes drift { from { transform: scale(1.12); } to { transform: scale(1.0); } }
-
-  #love { opacity: 0; transition: opacity 1.4s ease; }
-  #love.show { opacity: 1; }
-  .love-backdrop {
-    position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px);
-    object-fit: cover; filter: blur(28px) saturate(1.1); opacity: .9;
+  .file-icon { width: 64px; height: 64px; margin: 0 auto 16px; }
+  .file-name { font-size: 20px; font-weight: 600; word-break: break-word; }
+  .file-meta { margin-top: 6px; font-size: 14px; color: #5f6b76; }
+  .file-note {
+    margin: 20px 0 24px; padding: 12px 14px; background: #fdecec; color: #9b1c1c;
+    border-radius: 10px; font-size: 14px; text-align: left;
+    display: flex; gap: 10px; align-items: flex-start;
   }
-  .love-main { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-  .love-portrait { display: none; }
-
-  .message {
-    position: absolute; left: 0; right: 0; top: 0;
-    padding: calc(28px + env(safe-area-inset-top)) 22px 22px;
-    text-align: center; color: var(--msg-ink);
-    font-family: "Cormorant Garamond", Georgia, serif; font-style: italic;
-    display: none;
+  .btn {
+    appearance: none; border: 0; cursor: pointer; background: var(--xl-green); color: #fff;
+    font: inherit; font-size: 18px; font-weight: 600; padding: 14px 40px; border-radius: 10px; width: 100%;
+    transition: background .15s, transform .1s;
   }
-  .message h1 { font-size: 34px; line-height: 1.05; font-weight: 700; }
-  .message p { font-size: 22px; line-height: 1.3; font-weight: 600; margin-top: 10px; }
-  .message .flourish { margin-top: 12px; font-style: normal; font-size: 18px; color: #b3262e; letter-spacing: 6px; }
+  .btn:hover { background: var(--xl-green-dark); }
+  .btn:active { transform: scale(.98); }
 
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* ---------- Snow / particles (above everything visual) ---------- */
+  #fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
 
-  .replay {
-    position: absolute; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
-    background: rgba(255,255,255,.85); color: var(--xl-green);
+  /* ---------- Scroll hint ---------- */
+  .hint {
+    position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 5;
+    transform: translate(-50%, 8px); opacity: 0; pointer-events: none;
+    transition: opacity .45s, transform .45s;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    background: rgba(20, 30, 25, .72); color: #fff;
+    padding: 9px 18px 7px; border-radius: 999px;
+    font-size: 14px; font-weight: 600; letter-spacing: .01em; white-space: nowrap;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  .hint.show { opacity: 1; transform: translate(-50%, 0); }
+  .hint svg { animation: nudge 1.4s ease-in-out infinite; }
+  @keyframes nudge { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(4px); } }
+
+  .top-btn {
+    position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 5;
+    background: rgba(255,255,255,.88); color: var(--xl-green);
     border: 0; border-radius: 999px; padding: 9px 16px;
     font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
     box-shadow: 0 4px 14px rgba(0,0,0,.15);
     opacity: 0; transition: opacity .6s; pointer-events: none;
   }
-  .replay.show { opacity: 1; pointer-events: auto; }
-
-  /* Portrait phones: message as live text over the sky, picture pans so all 7 skiers show up */
-  @media (orientation: portrait) {
-    .love-backdrop, .love-main { display: none; }
-    .love-portrait {
-      display: block; position: absolute; inset: 0;
-      background: linear-gradient(#f6c9b4, #f3b9ae 40%, #e9b2c0);
-    }
-    .love-portrait img {
-      position: absolute; left: 0; right: 0; bottom: 0;
-      width: 100%; height: 68%;
-      object-fit: cover; object-position: 0% 50%;
-      animation: pan 16s ease-in-out 1.2s infinite alternate;
-      -webkit-mask-image: linear-gradient(transparent, #000 14%);
-              mask-image: linear-gradient(transparent, #000 14%);
-    }
-    @keyframes pan { to { object-position: 100% 50%; } }
-    .message { display: block; }
-    #ski.drift { animation: pan-ski 9s ease-in-out forwards; }
-    @keyframes pan-ski { from { object-position: 22% 50%; } to { object-position: 70% 50%; } }
-    .toast { top: 66%; }
-  }
-  @media (orientation: portrait) and (min-height: 760px) {
-    .message h1 { font-size: 40px; }
-    .message p { font-size: 25px; }
-  }
-
-  /* Particles */
-  .bit {
-    position: fixed; left: 0; top: 0; pointer-events: none; z-index: 4;
-    will-change: transform, opacity;
-  }
-  .bit.cell { width: 46px; height: 22px; background: #fff; border: 1px solid #d7dbe0; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-  .bit.flake { color: #fff; font-size: 22px; text-shadow: 0 0 6px rgba(255,255,255,.9); }
-  .bit.spark { width: 6px; height: 6px; border-radius: 50%; background: #ffd77a; box-shadow: 0 0 10px 3px rgba(255,200,90,.8); }
+  .top-btn.show { opacity: 1; pointer-events: auto; }
 
   @media (prefers-reduced-motion: reduce) {
-    #ski.drift, .love-portrait img { animation: none; }
+    .hint svg, .grid td.err { animation: none; }
   }
 </style>
 </head>
 <body>
 
-<!-- 1. The "file" she opens -->
-<section id="card-screen" class="screen">
-  <div class="file-card">
-    <svg class="file-icon" viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M14 4h26l14 14v40a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="#fff" stroke="#215c2f" stroke-width="3.5"/>
-      <path d="M40 4v14h14" fill="none" stroke="#215c2f" stroke-width="3.5"/>
-      <rect x="18" y="28" width="28" height="22" rx="2" fill="none" stroke="#215c2f" stroke-width="3"/>
-      <path d="M18 35.5h28M18 42.5h28M28 28v22" stroke="#215c2f" stroke-width="3"/>
-    </svg>
-    <div class="file-name">Operating Model — v12_FINAL.xlsx</div>
-    <div class="file-meta">Shared with you · 2.4 MB · Edited just now</div>
-    <div class="file-note">
-      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 2 1 21h22L12 2z" fill="#d93025"/><path d="M12 9v5m0 3v.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
-      <span>1 formula error found. Please review before EOD.</span>
-    </div>
-    <button id="open-btn" class="btn">Open model</button>
+<div id="track"></div>
+
+<!-- What's actually inside: a stack of frames the scroll blends through -->
+<section id="scene" class="layer" aria-label="The surprise">
+  <div id="veil"></div>
+  <div class="message" id="message" aria-hidden="true">
+    <h1>This is not a model.</h1>
+    <p>This is just a message to remind you that your forever boyfriend loves you!</p>
+    <div class="flourish">— ♥ —</div>
   </div>
+  <h1 class="sr-only">This is not a model. This is just a message to remind you that your forever boyfriend loves you!</h1>
 </section>
 
-<!-- 2. The model -->
-<section id="sheet-screen" class="screen" hidden>
+<!-- The model -->
+<section id="sheet" class="layer" aria-hidden="true">
   <div class="titlebar">
-    <span class="ham">☰</span>
+    <span>☰</span>
     <span class="title">Operating Model — v12_FINAL</span>
-    <span class="win" aria-hidden="true"><span>–</span><span>☐</span><span>✕</span></span>
+    <span class="win"><span>–</span><span>☐</span><span>✕</span></span>
   </div>
-  <div class="toolbar" aria-hidden="true">
+  <div class="toolbar">
     <span class="pill">File ▾</span><span class="pill">Edit ▾</span><span class="pill">View ▾</span>
     <span class="fx">fx</span>
     <span class="formula" id="formula">=SUM(E7:E10)</span>
     <span class="pill"><b>B</b></span><span class="pill"><i>I</i></span><span class="pill">#,##0 ▾</span>
   </div>
   <div class="grid-wrap" id="grid-wrap">
-    <table class="grid" id="grid">
+<table class="grid" id="grid">
       <thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th></tr></thead>
       <tbody>
         <tr><th>1</th><td class="t1" colspan="2">Operating Model Summary</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
@@ -297,8 +251,8 @@
       </tbody>
     </table>
   </div>
-  <div class="toast" id="toast" role="alert">
-    <svg class="warn" width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 1.5 21h21L12 2.5z" fill="none" stroke="#e2a321" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v5m0 2.8v.2" stroke="#e2a321" stroke-width="2.2" stroke-linecap="round"/></svg>
+  <div class="toast" id="toast">
+    <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 1.5 21h21L12 2.5z" fill="none" stroke="#e2a321" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v5m0 2.8v.2" stroke="#e2a321" stroke-width="2.2" stroke-linecap="round"/></svg>
     <span class="sep"></span>
     <div>
       <div class="t-title">Uh oh, model error.</div>
@@ -307,126 +261,336 @@
   </div>
 </section>
 
-<!-- 3. What's actually inside -->
-<section id="scene-screen" class="screen" hidden>
-  <img id="ski" class="scene-img" src="assets/ski.jpg" alt="The two of us skiing down a snowy mountain with seven sea creatures on skis, trees and a Utah arch behind us">
-  <div id="love" class="scene-img">
-    <img class="love-backdrop" src="assets/love.jpg" alt="" aria-hidden="true">
-    <img class="love-main" src="assets/love.jpg" alt="">
-    <div class="love-portrait"><img src="assets/love-notext.jpg" alt=""></div>
-    <div class="message">
-      <h1>This is not a model.</h1>
-      <p>This is just a message to remind you that your forever boyfriend loves you!</p>
-      <div class="flourish" aria-hidden="true">— ♥ —</div>
+<!-- The "file" she opens -->
+<section id="card" class="layer">
+  <div class="file-card" id="file-card">
+    <svg class="file-icon" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M14 4h26l14 14v40a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="#fff" stroke="#215c2f" stroke-width="3.5"/>
+      <path d="M40 4v14h14" fill="none" stroke="#215c2f" stroke-width="3.5"/>
+      <rect x="18" y="28" width="28" height="22" rx="2" fill="none" stroke="#215c2f" stroke-width="3"/>
+      <path d="M18 35.5h28M18 42.5h28M28 28v22" stroke="#215c2f" stroke-width="3"/>
+    </svg>
+    <div class="file-name">Operating Model — v12_FINAL.xlsx</div>
+    <div class="file-meta">Shared with you · 2.4 MB · Edited just now</div>
+    <div class="file-note">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 2 1 21h22L12 2z" fill="#d93025"/><path d="M12 9v5m0 3v.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <span>1 formula error found. Please review before EOD.</span>
     </div>
-    <h1 class="sr-only">This is not a model. This is just a message to remind you that your forever boyfriend loves you!</h1>
+    <button id="open-btn" class="btn">Open model</button>
   </div>
-  <button class="replay" id="replay">↻ Run model again</button>
 </section>
+
+<canvas id="fx"></canvas>
+
+<div class="hint" id="hint" aria-live="polite">
+  <span id="hint-text">Scroll to open the model</span>
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+<button class="top-btn" id="top-btn">↑ Run model again</button>
 
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const wait = (ms) => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 400) : ms));
+  const IW = 1672, IH = 941;               // size of every source frame
 
-  // Warm the images so the reveal never shows a blank frame
-  ['assets/ski.jpg','assets/love.jpg','assets/love-notext.jpg'].forEach(src => { const i = new Image(); i.src = src; });
+  // ---------------- Timeline (0 = top of page, 1 = bottom) ----------------
+  const T = {
+    card: [0.00, 0.07],   // file card zooms away, model appears
+    ref: 0.11,            // #REF! shows up
+    toast: 0.15,          // "Uh oh, model error."
+    kidding: 0.21,        // "...just kidding."
+    hole: [0.25, 0.42],   // the model dissolves outward from the error
+    love: 0.84,           // message fully in
+  };
 
-  const cardScreen = $('card-screen'), sheet = $('sheet-screen'), scene = $('scene-screen');
-  const toast = $('toast'), bad = $('bad-cell'), badPct = $('bad-pct'), formula = $('formula');
-  const ski = $('ski'), love = $('love'), replay = $('replay');
+  // Frames, in order. Each is held for [from, to] and cross-fades into the next.
+  // To add more in-between frames later, drop them in here with their own ranges.
+  const FRAMES = [
+    { src: 'assets/reveal.jpg', from: 0.00, to: 0.42 },
+    { src: 'assets/ski.jpg',    from: 0.52, to: 0.78 },
+    { src: 'assets/love.jpg',   from: 0.825, to: 1.00, portrait: { src: 'assets/love-notext.jpg', cropTop: 178 } },
+  ];
 
-  function setHole(x, y, r) {
-    const m = `radial-gradient(circle at ${x}px ${y}px, transparent ${r}px, #000 ${r + 24}px)`;
-    sheet.style.webkitMaskImage = m;
-    sheet.style.maskImage = m;
+  // Camera path: s = zoom (1 = just fills the screen), fx/fy = point of the picture kept centred.
+  const CAM = {
+    landscape: [
+      { p: 0.00, s: 1.30, fx: .52, fy: .42 },
+      { p: 0.42, s: 1.14, fx: .50, fy: .45 },
+      { p: 0.52, s: 1.10, fx: .46, fy: .46 },
+      { p: 0.76, s: 1.00, fx: .54, fy: .50 },
+      { p: 0.84, s: 1.00, fx: .50, fy: .50 },
+      { p: 1.00, s: 1.00, fx: .50, fy: .50 },
+    ],
+    // On a phone the picture is much wider than the screen, so the camera travels along it.
+    portrait: [
+      { p: 0.00, s: 1.00, fx: .46, fy: .50 },
+      { p: 0.42, s: 1.00, fx: .44, fy: .50 },
+      { p: 0.52, s: 1.00, fx: .30, fy: .50 },
+      { p: 0.76, s: 1.00, fx: .64, fy: .50 },
+      { p: 0.80, s: 1.00, fx: .50, fy: .50 },
+      { p: 0.87, s: 0.80, fx: .18, fy: .50 },
+      { p: 1.00, s: 0.80, fx: .86, fy: .50 },
+    ],
+  };
+
+  // Where skis meet snow in the reveal/ski frames (pixels in the 1672×941 picture).
+  const SKIS = [
+    [470, 735], [1120, 715], [800, 900], [1300, 885], [300, 880],
+    [150, 615], [300, 425], [1250, 515], [1500, 650],
+  ];
+
+  // ---------------- helpers ----------------
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  // ---------------- build frames ----------------
+  const scene = $('scene'), sheet = $('sheet'), card = $('card'), fileCard = $('file-card');
+  const message = $('message'), veil = $('veil');
+  const frameEls = FRAMES.map((f) => {
+    const img = document.createElement('img');
+    img.className = 'frame'; img.alt = ''; img.decoding = 'async';
+    img.src = f.src;
+    scene.insertBefore(img, veil);
+    return img;
+  });
+
+  // ---------------- canvas ----------------
+  const cv = $('fx'), ctx = cv.getContext('2d');
+  let W = 0, H = 0, DPR = 1, portrait = false;
+  function resize() {
+    W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const wasPortrait = portrait;
+    portrait = H > W;
+    scene.classList.toggle('portrait', portrait);
+    if (wasPortrait !== portrait) {
+      FRAMES.forEach((f, i) => {
+        const useP = portrait && f.portrait;
+        frameEls[i].src = useP ? f.portrait.src : f.src;
+        frameEls[i].classList.toggle('fade-top', !!useP);
+      });
+    }
+    // keep the broken cell in view on narrow screens
+    const wrap = $('grid-wrap'), bad = $('bad-cell');
+    wrap.scrollLeft = Math.max(0, bad.offsetLeft - wrap.clientWidth / 2 + bad.offsetWidth / 2);
   }
+  addEventListener('resize', resize);
 
-  function burst(x, y) {
-    if (reduce || !document.body.animate) return;
-    const kinds = [['cell', 26], ['flake', 22], ['spark', 30]];
-    const maxD = Math.hypot(innerWidth, innerHeight) * 0.7;
-    for (const [kind, n] of kinds) {
-      for (let k = 0; k < n; k++) {
-        const el = document.createElement('div');
-        el.className = 'bit ' + kind;
-        if (kind === 'flake') el.textContent = '❄';
-        document.body.appendChild(el);
-        const a = Math.random() * Math.PI * 2;
-        const d = maxD * (0.35 + Math.random() * 0.75);
-        const dx = Math.cos(a) * d, dy = Math.sin(a) * d - 60;
-        const rot = (Math.random() - .5) * 720;
-        const dur = 1500 + Math.random() * 1400;
-        el.animate([
-          { transform: `translate(${x}px, ${y}px) rotate(0deg) scale(.6)`, opacity: 1 },
-          { transform: `translate(${x + dx * .6}px, ${y + dy * .6}px) rotate(${rot * .6}deg) scale(1)`, opacity: 1, offset: .6 },
-          { transform: `translate(${x + dx}px, ${y + dy + 80}px) rotate(${rot}deg) scale(.8)`, opacity: 0 }
-        ], { duration: dur, delay: Math.random() * 250, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'forwards' })
-          .onfinish = () => el.remove();
-      }
+  // ---------------- camera ----------------
+  function camera(p) {
+    const keys = portrait ? CAM.portrait : CAM.landscape;
+    let a = keys[0], b = keys[keys.length - 1];
+    for (let i = 0; i < keys.length - 1; i++) if (p >= keys[i].p && p <= keys[i + 1].p) { a = keys[i]; b = keys[i + 1]; break; }
+    const t = a === b ? 0 : smooth(a.p, b.p, p);
+    const s = lerp(a.s, b.s, t), fx = lerp(a.fx, b.fx, t), fy = lerp(a.fy, b.fy, t);
+    const k = Math.max(W / IW, H / IH) * s;
+    const w = IW * k, h = IH * k;
+    let left = W / 2 - fx * w, top = H / 2 - fy * h;
+    left = w >= W ? clamp(left, W - w, 0) : (W - w) / 2;
+    top = h >= H ? clamp(top, H - h, 0) : H - h;   // smaller than the screen: sit on the bottom
+    return { k, left, top, w, h };
+  }
+  const toScreen = (cam, ix, iy) => [cam.left + ix * cam.k, cam.top + iy * cam.k];
+
+  // ---------------- particles ----------------
+  const parts = [];
+  const MAX = 900;
+  function add(o) { if (parts.length < MAX) parts.push(o); }
+  function spawnBurst(x, y, r, n) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 3 + Math.random() * 9;
+      const roll = Math.random();
+      add({
+        kind: roll < .35 ? 'cell' : roll < .7 ? 'flake' : 'spark',
+        x: x + Math.cos(a) * r, y: y + Math.sin(a) * r,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, g: .12,
+        rot: Math.random() * 6, vr: (Math.random() - .5) * .3,
+        size: roll < .35 ? 1 : 1.5 + Math.random() * 3,
+        life: 1, decay: .008 + Math.random() * .012,
+      });
     }
   }
+  function spray(cam, n) {
+    for (let i = 0; i < n; i++) {
+      const [ix, iy] = SKIS[(Math.random() * SKIS.length) | 0];
+      const [x, y] = toScreen(cam, ix + (Math.random() - .5) * 120, iy + (Math.random() - .5) * 20);
+      if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
+      const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, sp = 2 + Math.random() * 6;
+      add({ kind: 'flake', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: .18,
+            size: 1.2 + Math.random() * 2.8, life: 1, decay: .015 + Math.random() * .02 });
+    }
+  }
+  function pop() {   // the big puff of snow that covers the change into the final picture
+    for (let i = 0; i < 320; i++) {
+      const x = Math.random() * W, sp = 6 + Math.random() * 16;
+      const a = -Math.PI / 2 + (Math.random() - .5) * 1.1;
+      add({ kind: Math.random() < .85 ? 'flake' : 'spark', x, y: H + 10,
+            vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: .22,
+            size: 2 + Math.random() * 5, life: 1, decay: .006 + Math.random() * .01 });
+    }
+  }
+  const fall = [];   // gentle snowfall that swirls when she scrolls
+  function ensureSnowfall(target) {
+    while (fall.length < target) fall.push({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.2, s: .4 + Math.random() * .9, ph: Math.random() * 6 });
+    fall.length = Math.min(fall.length, target);
+  }
 
-  function dissolve(x, y) {
-    return new Promise(resolve => {
-      const maxR = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 40;
-      const dur = reduce ? 300 : 2400;
-      const t0 = performance.now();
-      burst(x, y);
-      (function frame(now) {
-        const p = Math.min(1, (now - t0) / dur);
-        const e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; // easeInOutCubic
-        setHole(x, y, e * maxR);
-        if (p < 1) requestAnimationFrame(frame); else resolve();
-      })(t0);
+  function drawParts(windY, snowAlpha) {
+    ctx.clearRect(0, 0, W, H);
+    if (snowAlpha > 0) {
+      ctx.fillStyle = `rgba(255,255,255,${.85 * snowAlpha})`;
+      ctx.beginPath();
+      for (const f of fall) {
+        f.ph += .02;
+        f.y += f.s + windY * f.s;
+        f.x += Math.sin(f.ph) * .4;
+        if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+        if (f.y < -6) { f.y = H + 4; f.x = Math.random() * W; }
+        ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const q = parts[i];
+      q.vx *= .985; q.vy = q.vy * .985 + q.g;
+      q.x += q.vx; q.y += q.vy; q.life -= q.decay;
+      if (q.life <= 0 || q.y > H + 60) { parts.splice(i, 1); continue; }
+      ctx.globalAlpha = clamp(q.life * 1.4);
+      if (q.kind === 'cell') {
+        q.rot += q.vr;
+        ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot);
+        ctx.fillStyle = '#fff'; ctx.fillRect(-22, -10, 44, 20);
+        ctx.strokeStyle = '#d3d8de'; ctx.lineWidth = 1; ctx.strokeRect(-22, -10, 44, 20);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = q.kind === 'spark' ? '#ffd77a' : '#fff';
+        ctx.beginPath(); ctx.arc(q.x, q.y, q.size, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ---------------- scroll state ----------------
+  const hint = $('hint'), hintText = $('hint-text'), topBtn = $('top-btn');
+  const toast = $('toast'), toastSub = $('toast-sub'), bad = $('bad-cell'), badPct = $('bad-pct'), formula = $('formula');
+  let target = 0, pS = 0, lastScrollAt = 0, holeCenter = null, firstFrame = true;
+
+  function readScroll() {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    target = max > 0 ? clamp(scrollY / max) : 0;
+    lastScrollAt = performance.now();
+  }
+  addEventListener('scroll', readScroll, { passive: true });
+
+  $('open-btn').addEventListener('click', () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    scrollTo({ top: max * 0.14, behavior: reduce ? 'auto' : 'smooth' });
+  });
+  topBtn.addEventListener('click', () => scrollTo({ top: 0, behavior: 'auto' }));
+
+  function setMask(el, css) { el.style.webkitMaskImage = css; el.style.maskImage = css; }
+
+  function render(now) {
+    const prev = pS;
+    pS += (target - pS) * (reduce ? 1 : .12);
+    if (Math.abs(target - pS) < 1e-4) pS = target;
+    const p = pS, dp = p - prev;
+    const fwd = dp > 0;
+
+    // 1. card -> model
+    const c = smooth(T.card[0], T.card[1], p);
+    card.style.opacity = 1 - c;
+    card.style.visibility = c >= 1 ? 'hidden' : 'visible';
+    fileCard.style.transform = `scale(${1 + c * .25})`;
+    const sheetIn = smooth(T.card[0] + .02, T.card[1], p);
+    const hole = smooth(T.hole[0], T.hole[1], p);
+    sheet.style.opacity = sheetIn;
+    sheet.style.visibility = hole >= 1 ? 'hidden' : 'visible';
+    sheet.style.transform = `scale(${lerp(.94, 1, sheetIn)})`;
+
+    // 2. the error
+    const broken = p >= T.ref;
+    if (bad.classList.contains('err') !== broken) {
+      bad.classList.toggle('err', broken);
+      bad.textContent = broken ? '#REF!' : '(61,870,000)';
+      badPct.textContent = broken ? '—' : '(40.0%)';
+      formula.textContent = broken ? '=SUM(#REF!:E10)' : '=SUM(E7:E10)';
+    }
+    toast.classList.toggle('show', p >= T.toast);
+    toastSub.textContent = p >= T.kidding ? 'Recalculating… just kidding.' : 'Recalculating…';
+
+    // 3. the model dissolves from the error outward
+    if (hole > 0) {
+      if (!holeCenter) {
+        const r = toast.getBoundingClientRect(), b = bad.getBoundingClientRect();
+        holeCenter = [(b.left + b.right) / 2 || W / 2, (r.top + r.bottom) / 2 || H / 2];
+      }
+      const [hx, hy] = holeCenter;
+      const maxR = Math.hypot(Math.max(hx, W - hx), Math.max(hy, H - hy)) + 40;
+      const R = ease(hole) * maxR;
+      setMask(sheet, `radial-gradient(circle at ${hx}px ${hy}px, transparent ${R}px, #000 ${R + 26}px)`);
+      if (fwd && hole < 1 && !reduce) spawnBurst(hx, hy, R, Math.min(60, Math.ceil(dp * 4000)));
+    } else {
+      holeCenter = null;
+      setMask(sheet, '');
+    }
+
+    // 4. scene frames + camera (kept hidden until the model starts to dissolve)
+    scene.style.opacity = hole > 0 ? 1 : 0;
+    const cam = camera(p);
+    FRAMES.forEach((f, i) => {
+      const el = frameEls[i];
+      const a = i === 0 ? 1 : smooth(FRAMES[i - 1].to, f.from, p);
+      const coveredAbove = i < FRAMES.length - 1 && p >= FRAMES[i + 1].from;
+      el.style.opacity = a;
+      el.style.visibility = a <= 0 || coveredAbove ? 'hidden' : 'visible';
+      const pc = portrait && f.portrait;
+      const top = pc ? cam.top + f.portrait.cropTop * cam.k : cam.top;
+      const h = pc ? (IH - f.portrait.cropTop) * cam.k : cam.h;
+      el.style.width = cam.w + 'px'; el.style.height = h + 'px';
+      el.style.transform = `translate3d(${cam.left}px, ${top}px, 0)`;
     });
+    // a gust of snow across the lens hides the change of pose
+    const gust = clamp((p - FRAMES[1].to) / (FRAMES[2].from - FRAMES[1].to));
+    veil.style.opacity = reduce ? 0 : Math.sin(Math.PI * gust) * .9;
+    message.style.opacity = smooth(T.love - .04, T.love + .04, p);
+
+    // 5. snow: spray from the skis as she scrolls, a puff into the final picture
+    if (!reduce) {
+      const inSki = p > T.hole[0] + .05 && p < FRAMES[2].from;
+      if (inSki) spray(cam, Math.min(40, Math.ceil(Math.abs(dp) * 3000)) + (Math.random() < .25 ? 1 : 0));
+      const popAt = FRAMES[1].to + .004;
+      if ((prev < popAt && p >= popAt) || (prev > popAt + .03 && p <= popAt + .03)) pop();
+      if (prev < T.love && p >= T.love) spawnBurst(W / 2, H * .3, 10, 90);
+    }
+    const snowAlpha = reduce ? 0 : smooth(T.hole[0] + .05, T.hole[1], p);
+    ensureSnowfall(snowAlpha > 0 ? (portrait ? 55 : 90) : 0);
+    drawParts(clamp(dp * 400, -6, 6), snowAlpha);
+
+    // 6. scroll hint
+    const idle = now - lastScrollAt > (firstFrame ? -1 : 1300);
+    const label = p < T.card[1] ? 'Scroll to open the model'
+                : p < T.hole[0] ? 'Keep scrolling'
+                : p < T.love ? 'Keep going' : '';
+    if (label && hintText.textContent !== label) hintText.textContent = label;
+    hint.classList.toggle('show', !!label && idle && Math.abs(target - pS) < .002);
+    topBtn.classList.toggle('show', p > .97);
+
+    firstFrame = false;
+    requestAnimationFrame(render);
   }
 
-  async function run() {
-    cardScreen.hidden = true;
-    sheet.hidden = false;
-    scene.hidden = false;           // sits underneath, revealed through the hole
-    sheet.style.webkitMaskImage = sheet.style.maskImage = '';
-    love.classList.remove('show');
-    replay.classList.remove('show');
-    ski.classList.remove('drift');
-    toast.classList.remove('show');
-    $('toast-sub').textContent = 'Recalculating…';
-    bad.textContent = '(61,870,000)'; bad.classList.remove('err', 'pulse');
-    badPct.textContent = '(40.0%)';
-    formula.textContent = '=SUM(E7:E10)';
+  // Warm every picture so nothing pops in blank
+  FRAMES.forEach(f => { [f.src, f.portrait && f.portrait.src].filter(Boolean).forEach(s => { const i = new Image(); i.src = s; }); });
 
-    // Bring the broken cell into view on small screens
-    const wrap = $('grid-wrap');
-    wrap.scrollLeft = Math.max(0, bad.offsetLeft - wrap.clientWidth / 2 + bad.offsetWidth / 2);
-
-    await wait(1200);
-    bad.textContent = '#REF!'; bad.classList.add('err', 'pulse');
-    badPct.textContent = '—';
-    formula.textContent = '=SUM(#REF!:E10)';
-    await wait(700);
-    toast.classList.add('show');
-    await wait(1600);
-    $('toast-sub').textContent = 'Recalculating… just kidding.';
-    await wait(1300);
-
-    const r = bad.getBoundingClientRect();
-    const tr = toast.getBoundingClientRect();
-    const x = (r.left + r.right) / 2 || innerWidth / 2;
-    const y = (tr.top + tr.bottom) / 2 || innerHeight / 2;
-    ski.classList.add('drift');
-    await dissolve(x, y);
-    sheet.hidden = true;
-
-    await wait(4200);
-    love.classList.add('show');
-    await wait(3000);
-    replay.classList.add('show');
-  }
-
-  $('open-btn').addEventListener('click', run);
-  replay.addEventListener('click', run);
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  scrollTo(0, 0);
+  resize(); readScroll(); lastScrollAt = -1e9;
+  requestAnimationFrame(render);
 })();
 </script>
 </body>
